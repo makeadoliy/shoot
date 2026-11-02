@@ -273,7 +273,7 @@ button{cursor:pointer;border:none;background:none}
       <button class="btn w" id="btnImport" title="Import data"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg><span class="lbl">Import</span></button>
       <button class="btn dlx" id="btnExport" title="Export / backup data"><svg viewBox="0 0 24 24"><path d="M12 15V3m0 0L8 7m4-4 4 4M4 17v3h16v-3"/></svg><span class="lbl">Backup</span></button>
       <button class="btn dlx" id="btnPdf" title="Download the calendar as a PDF"><svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h4"/></svg><span class="lbl">PDF</span></button>
-      <button class="btn dlx" id="btnCsv" title="Download this month's schedule as a spreadsheet (CSV)"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10h16M10 4v16"/></svg><span class="lbl">CSV</span></button>
+      <button class="btn dlx" id="btnHtml" title="Download the calendar as a web page (HTML)"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><span class="lbl">HTML</span></button>
       <button class="btn primary w" id="btnAdd"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Add shoot</span></button>
     </div>
   </div>
@@ -419,7 +419,7 @@ button{cursor:pointer;border:none;background:none}
 <div class="modal" id="mPdf">
   <div class="sheet">
     <div class="sheet-h">
-      <div><div class="eyebrow">Download</div><h3>Calendar PDF</h3></div>
+      <div><div class="eyebrow">Download</div><h3 id="expTitle">Calendar PDF</h3></div>
       <button class="x" data-close><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="form">
@@ -447,6 +447,11 @@ button{cursor:pointer;border:none;background:none}
 
 <script>
 (function(){
+const SELF_JS=(document.currentScript&&document.currentScript.textContent)||'';
+const PRISTINE=[...document.body.children].filter(e=>e.matches('canvas#stars,.glow,header.topbar,main.wrap,.modal,#fileIn,.toast')).map(e=>e.outerHTML).join('\n');
+const OWN_CSS=[...document.querySelectorAll('style')].map(s=>s.textContent).filter(t=>t.includes('--green:#75a53a')).join('\n');
+const FONT_HREF=(document.querySelector('link[href*="fonts.googleapis.com/css2"]')||{}).href||'';
+const EXP=window.__EXPORT||null; // set when this page is a downloaded, view-only copy
 const LKEY='adoliy-shoot-calendar-v1';
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -547,11 +552,12 @@ let state={clients:[],shoots:[]};
 let db=null,dl=null,canWrite=true,loaded={clients:false,shoots:false},usingDb=false;
 
 try{filter=localStorage.getItem('asc-filter')||'all'}catch(e){}
-function rememberFilter(){try{localStorage.setItem('asc-filter',filter)}catch(e){}}
+if(EXP){filter=EXP.scope;view={y:EXP.y,m:EXP.m};canWrite=false}
+function rememberFilter(){if(EXP)return;try{localStorage.setItem('asc-filter',filter)}catch(e){}}
 const SEED={"clients": [{"color": "#4fc3f7", "name": "IBS", "order": 2, "target": 6, "id": "ibs"}, {"color": "#f5b942", "name": "Doric Design", "order": 3, "target": 6, "id": "doric"}], "shoots": [{"clientId": "doric", "date": "2026-10-12", "location": "Client location", "notes": "", "status": "Planned", "talent": "Noushad Babu", "time": "10:00", "type": "Informatic video", "videos": 2, "id": "muzvggcb0dfxg"}]};
-function loadLocal(){state=JSON.parse(JSON.stringify(SEED));try{const d=JSON.parse(localStorage.getItem(LKEY)||'null');if(d&&Array.isArray(d.clients)&&Array.isArray(d.shoots))state=d}catch(e){}}
+function loadLocal(){if(EXP){state=JSON.parse(JSON.stringify(EXP.data));return}state=JSON.parse(JSON.stringify(SEED));try{const d=JSON.parse(localStorage.getItem(LKEY)||'null');if(d&&Array.isArray(d.clients)&&Array.isArray(d.shoots))state=d}catch(e){}}
 const localDl={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:/\.json$/.test(filename)?'application/json':/\.csv$/.test(filename)?'text/csv':'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return{status:'saved'}}};
-function saveLocal(){if(usingDb)return;try{localStorage.setItem(LKEY,JSON.stringify(state))}catch(e){}}
+function saveLocal(){if(usingDb||EXP)return;try{localStorage.setItem(LKEY,JSON.stringify(state))}catch(e){}}
 
 const client=id=>state.clients.find(c=>c.id===id)||{name:'Unknown client',color:'#888888',target:0};
 const label=s=>s.talent?`${s.type} (${s.talent})`:(s.type||'Shoot');
@@ -800,13 +806,6 @@ async function save(filename,data){
   try{await dl.save({filename,data});toast('File ready')}catch(e){if(e&&e.code!=='declined')toast('Could not create the file')}
 }
 const csvCell=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-$('#btnCsv').onclick=()=>{
-  const l=monthShoots();if(!l.length){toast('No shoots this month to export');return}
-  const rows=[['Date','Day','Client','What is shooting','Presenter','Videos','Time','Location','Status','Notes']]
-    .concat(l.map(s=>{const d=new Date(s.date+'T00:00');return [s.date,WD[d.getDay()],client(s.clientId).name,s.type,s.talent,vids(s),fmtTime(s.time),s.location,s.status,s.notes]}));
-  const fc=filter==='all'?'all-clients':client(filter).name.toLowerCase().replace(/[^a-z0-9]+/g,'-');
-  save(`shoot-schedule-${fc}-${MONTHS[view.m].toLowerCase()}-${view.y}.csv`,rows.map(r=>r.map(csvCell).join(',')).join('\n'));
-};
 $('#btnExport').onclick=()=>save(`adoliy-shoot-calendar-backup-${todayStr}.json`,JSON.stringify({clients:state.clients,shoots:state.shoots},null,2));
 $('#btnImport').onclick=()=>$('#fileIn').click();
 $('#fileIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
@@ -838,12 +837,15 @@ const CAP_CSS=`*{animation:none!important;transition:none!important}
 .top-actions,.monthbar,.chip.add,.edit-c,.ag-top .btn,#emptyAddClient,.modal,.toast,#stars,.glow{display:none!important}
 .pill .pt{display:block!important;max-height:29px;overflow:hidden}
 .topbar{position:relative!important;top:0!important}
-.day.today{box-shadow:0 0 18px rgba(117,165,58,.3)!important;border:2px solid #75a53a!important}`;
+.day.today{box-shadow:none!important;border-color:var(--line)!important}
+.day.today .dn b{background:none!important;color:inherit!important;padding:0!important}
+.tl-dot.today{display:none!important}`;
 async function snapScreen(f,sc){
   filter=f;render();
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   return window.html2canvas(document.body,{scale:sc,backgroundColor:'#05070a',logging:false,windowWidth:CAP_W,width:CAP_W,x:0,y:0,scrollX:0,scrollY:0,
     onclone:doc=>{
+      doc.querySelectorAll('.day.today').forEach(e=>e.classList.remove('today'));doc.querySelectorAll('.tl-dot.today').forEach(e=>e.remove());
       const st=doc.createElement('style');st.textContent=CAP_CSS+(f!=='all'?'\n.chips{display:none!important}':'');doc.head.appendChild(st);
       const b=doc.body;b.style.position='relative';b.style.margin='0';
       const h=Math.max(b.scrollHeight,doc.documentElement.scrollHeight);
@@ -888,18 +890,52 @@ async function exportPdf(who){
     if(!(e&&e.code==='declined'))toast(e&&e.message==='libs'?'Could not load the PDF tools. Check your connection and try again.':'Could not create the PDF. Please try again.');
   }finally{btn.disabled=false;btn.textContent='Download PDF'}
 }
-function openPdf(){
-  close();
+function openPdf(fmt){
+  close();exportFmt=fmt==='html'?'html':'pdf';
+  $('#expTitle').textContent=exportFmt==='html'?'Calendar HTML':'Calendar PDF';$('#pdfGo').textContent=exportFmt==='html'?'Download HTML':'Download PDF';
   const {y,m}=view;
-  $('#pdfWho').innerHTML=`<option value="all">All clients</option><option value="each">All clients + one page for each client</option>`+
+  $('#pdfWho').innerHTML=`<option value="all">All clients</option>${exportFmt==='pdf'?'<option value="each">All clients + one page for each client</option>':''}`+
     state.clients.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
-  $('#pdfWho').value=filter;
+  $('#pdfWho').value=filter;if(!$('#pdfWho').value)$('#pdfWho').value='all';
   const info=()=>{const w=$('#pdfWho').value;const n=w==='each'?state.clients.length+1:1;
-    $('#pdfInfo').innerHTML=`<b>${MONTHS[m]} ${y}</b> · ${n} page${n===1?'':'s'} · mobile view, one long page per calendar`};
+    $('#pdfInfo').innerHTML=exportFmt==='html'?`<b>${w==='all'?'All clients':esc(client(w).name)}</b> · all months · working copy of the calendar, view-only, opens in any browser`:`<b>${MONTHS[m]} ${y}</b> · ${n} page${n===1?'':'s'} · ${exportFmt==='html'?'working copy of this calendar, view-only, opens in any browser':'mobile view, one long page per calendar'}`};
   $('#pdfWho').onchange=info;info();open('#mPdf');
 }
-$('#btnPdf').onclick=openPdf;
-$('#pdfGo').onclick=()=>exportPdf($('#pdfWho').value);
+$('#btnPdf').onclick=()=>openPdf('pdf');
+$('#btnHtml').onclick=()=>openPdf('html');
+$('#pdfGo').onclick=()=>exportFmt==='html'?exportHtml($('#pdfWho').value):exportPdf($('#pdfWho').value);
+
+/* ---------- HTML export: a working, view-only copy of this calendar with the chosen data built in ---------- */
+let exportFmt='pdf';
+function flatCss(W){
+  // keep only the rules that apply at width W, so the copy always shows the phone layout
+  const fits=t=>{let ok=true;t.replace(/\((min|max)-width:\s*(\d+)px\)/g,(m,k,n)=>{n=+n;if(k==='min'&&W<n)ok=false;if(k==='max'&&W>n)ok=false});return ok};
+  const walk=rules=>{let o='';for(const r of rules){
+    if(r.type===4){const t=r.conditionText||r.media.mediaText;if(!/width/.test(t))o+=r.cssText+'\n';else if(fits(t))o+=walk(r.cssRules)}
+    else o+=r.cssText+'\n'}return o};
+  let out='';for(const sh of document.styleSheets){try{out+=walk(sh.cssRules)}catch(e){}}
+  return out.replace(/(-?\d*\.?\d+)vw/g,(m,n)=>(+n*W/100).toFixed(2)+'px');
+}
+async function exportHtml(who){
+  if(!dl){toast('Downloads are not available here');return}
+  try{
+    const one=who!=='all';
+    const fc=one?client(who):null;
+    const data=one?{clients:[fc],shoots:state.shoots.filter(s=>s.clientId===who)}:{clients:state.clients,shoots:state.shoots};
+    const cfg={data,scope:one?who:'all',y:view.y,m:view.m};
+    const title=`${fc?fc.name+' · ':''}Shoot Calendar · Adoliy`;
+    const safe=t=>t.replace(/<\/(script)/gi,'<\\/$1');
+    const html='<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'+
+      `<title>${esc(title)}</title>\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n`+
+      (FONT_HREF?`<link href="${FONT_HREF}" rel="stylesheet">\n`:'')+
+      `<style>${flatCss(430)}\n[hidden]{display:none!important}\nbody{max-width:430px;margin:0 auto!important}\n.sheet{max-width:430px!important}\n.toast{max-width:400px}</style>\n</head>\n<body>\n${PRISTINE}\n`+
+      `<script>window.__EXPORT=${safe(JSON.stringify(cfg))};<\/script>\n<script>${safe(SELF_JS)}<\/script>\n</body>\n</html>\n`;
+    const slug=one?fc.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):'all-clients';
+    close();
+    await dl.save({filename:`adoliy-shoot-calendar-${slug}.html`,data:new Blob([html],{type:'text/html'})});
+    toast('HTML ready');
+  }catch(e){if(!(e&&e.code==='declined'))toast('Could not create the HTML file. Please try again.')}
+}
 
 /* ---------- starfield ---------- */
 const cv=$('#stars'),cx=cv.getContext('2d');let stars=[];
@@ -914,7 +950,9 @@ addEventListener('resize',()=>{size();if(still)draw(0)});size();requestAnimation
 /* ---------- init ---------- */
 $('#selMonth').innerHTML=MONTHS.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
 fillYears(now.getFullYear());
-loadLocal();applyMode();render();
+loadLocal();
+if(EXP){['btnExport','btnHtml'].forEach(i=>{const b=document.getElementById(i);b&&b.remove()});if(EXP.scope!=='all'){const c=document.getElementById('chips');c&&(c.style.display='none')}}
+applyMode();render();
 
 (async()=>{
   const C=window.claude;
