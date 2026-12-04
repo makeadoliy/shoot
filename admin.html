@@ -623,7 +623,11 @@ function ghLogin(){
     try{
       const r=await fetch(GH_API,{headers:{'Accept':'application/vnd.github+json',Authorization:'Bearer '+t},cache:'no-store'});
       const j=r.ok?await r.json():null;
-      if(!j||!j.permissions||!j.permissions.push){m.querySelector('#ghMsg').innerHTML='<b style="color:var(--danger)">This token cannot write to makeadoliy/shoot.</b> Check that the repository is selected and Contents is set to Read and write.';b.disabled=false;b.textContent='Connect';return}
+      const fail=h=>{m.querySelector('#ghMsg').innerHTML='<b style="color:var(--danger)">'+h+'</b>';b.disabled=false;b.textContent='Connect'};
+      if(r.status===401)return fail('GitHub says this token is invalid or expired.</b> Copy the full token again (it starts with github_pat_ or ghp_), or make a new one.<b>');
+      if(r.status===404||r.status===403)return fail('This token cannot see makeadoliy/shoot.</b> When making the token, set <b>Resource owner</b> to <b>makeadoliy</b>, then under Repository access pick <b>makeadoliy/shoot</b>. If makeadoliy is an organization, an owner may need to approve the token first.<b>');
+      if(!j)return fail('GitHub did not answer ('+r.status+'). Try again in a minute.');
+      if(j.permissions&&j.permissions.push===false)return fail('This token can only read makeadoliy/shoot.</b> Edit the token and set <b>Contents</b> to <b>Read and write</b>.<b>');
       ghToken=t;try{localStorage.setItem(GH_TKEY,t)}catch(e){}
       canWrite=true;applyMode();ghBar();shut();toast('Connected. Changes now save to GitHub.');await ghRefresh(true);
     }catch(e){m.querySelector('#ghMsg').textContent='Could not reach GitHub. Check your connection and try again.';b.disabled=false;b.textContent='Connect'}
