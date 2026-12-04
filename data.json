@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-04T10:47:00.317Z",
+ "updated": "2026-12-04T10:47:16.123Z",
  "clients": [
   {
    "id": "ibs",
@@ -624,18 +624,6 @@
    "videos": 2,
    "status": "Planned",
    "location": "Site",
-   "notes": ""
-  },
-  {
-   "id": "mx8uzv2gu9hgy",
-   "clientId": "doric",
-   "date": "2026-12-16",
-   "time": "",
-   "type": "Reel",
-   "talent": "",
-   "videos": 3,
-   "status": "Planned",
-   "location": "",
    "notes": ""
   }
  ]
