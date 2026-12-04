@@ -730,9 +730,12 @@ function render(){
     state.clients.map(c=>`<button class="chip ${filter===c.id?'on':''}" data-f="${esc(c.id)}"><span class="dot" style="background:${safeColor(c.color)}"></span>${esc(c.name)}</button>`).join('')+
     `<button class="chip add w" id="chipAdd">+ Add client</button>`;
 
-  const cls=filter==='all'?state.clients:[fc];
   const pre=`${y}-${pad(m+1)}-`;
-  $('#stats').innerHTML=cls.length?cls.map(c=>{
+  // view-only panels hide clients with no videos this month; the admin panel shows every client
+  const viewOnly=GH_MODE==='viewer'||!!EXP;
+  const cls=(filter==='all'?state.clients:[fc]).filter(c=>!viewOnly||state.shoots.some(s=>s.clientId===c.id&&(s.date||'').startsWith(pre)&&vids(s)>0));
+  if(viewOnly&&!cls.length&&state.clients.length&&!waiting){$('#stats').innerHTML=`<div class="card stat" style="grid-column:1/-1"><div class="meta" style="margin:0">No videos planned for ${MONTHS[m]} ${y}${fc?' for '+esc(fc.name):''}.</div></div>`}
+  else $('#stats').innerHTML=cls.length?cls.map(c=>{
     const col=safeColor(c.color);
     const cs=state.shoots.filter(s=>s.clientId===c.id&&(s.date||'').startsWith(pre));
     const v=cs.reduce((a,s)=>a+vids(s),0);
