@@ -556,6 +556,10 @@ const GH_MODE=EXP?null:(window.SHOOT_MODE||null); // 'admin' | 'viewer' | null
 const GH={owner:'makeadoliy',repo:'shoot',path:'data.json',branch:'main'};
 const GH_TKEY='adoliy-shoot-gh-token';
 const GH_API=`https://api.github.com/repos/${GH.owner}/${GH.repo}`;
+const tokGet=()=>{let t='';try{t=localStorage.getItem(GH_TKEY)||''}catch(e){}if(!t){const m=document.cookie.match(/(?:^|; )adoliyShootTok=([^;]*)/);if(m){t=decodeURIComponent(m[1]);try{localStorage.setItem(GH_TKEY,t)}catch(e){}}}return t};
+const tokSet=t=>{try{t?localStorage.setItem(GH_TKEY,t):localStorage.removeItem(GH_TKEY)}catch(e){}
+  document.cookie='adoliyShootTok='+(t?encodeURIComponent(t):'')+'; path=/shoot; max-age='+(t?60*60*24*400:0)+'; SameSite=Strict'+(location.protocol==='https:'?'; Secure':'');
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}};
 let ghToken='',ghSha=null,ghLoading=!!GH_MODE,ghTimer=null,ghSaving=false,ghDirty=false,ghLast=0;
 const b64enc=s=>btoa(unescape(encodeURIComponent(s)));
 const b64dec=s=>decodeURIComponent(escape(atob(String(s).replace(/\s/g,''))));
@@ -628,7 +632,7 @@ function ghLogin(){
       if(r.status===404||r.status===403)return fail('This token cannot see makeadoliy/shoot.</b> When making the token, set <b>Resource owner</b> to <b>makeadoliy</b>, then under Repository access pick <b>makeadoliy/shoot</b>. If makeadoliy is an organization, an owner may need to approve the token first.<b>');
       if(!j)return fail('GitHub did not answer ('+r.status+'). Try again in a minute.');
       if(j.permissions&&j.permissions.push===false)return fail('This token can only read makeadoliy/shoot.</b> Edit the token and set <b>Contents</b> to <b>Read and write</b>.<b>');
-      ghToken=t;try{localStorage.setItem(GH_TKEY,t)}catch(e){}
+      ghToken=t;tokSet(t);
       canWrite=true;applyMode();ghBar();shut();toast('Connected. Changes now save to GitHub.');await ghRefresh(true);
     }catch(e){m.querySelector('#ghMsg').textContent='Could not reach GitHub. Check your connection and try again.';b.disabled=false;b.textContent='Connect'}
   };
@@ -642,7 +646,7 @@ function ghBar(){
   if(GH_MODE==='admin'){
     const b=document.createElement('button');b.className='btn'+(ghToken?'':' primary');b.dataset.gh='1';
     b.innerHTML=ghToken?'<svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg><span class="lbl">Log out</span>':'<svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg><span class="lbl">Connect</span>';
-    b.onclick=()=>{if(ghToken){ghToken='';try{localStorage.removeItem(GH_TKEY)}catch(e){}canWrite=false;applyMode();ghBar();ghStatus('View only, not connected','');toast('Logged out')}else ghLogin()};
+    b.onclick=()=>{if(ghToken){ghToken='';tokSet('');canWrite=false;applyMode();ghBar();ghStatus('View only, not connected','');toast('Logged out')}else ghLogin()};
     bar.appendChild(b);
   }
 }
@@ -651,10 +655,11 @@ async function ghInit(){
   css.textContent='.ghstat{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);white-space:nowrap;padding:0 4px}.ghstat::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}.ghstat.ok::before{background:var(--green);box-shadow:0 0 8px var(--green-glow)}.ghstat.busy::before{background:#f5c25a}.ghstat.err::before{background:var(--danger)}.ghstat .t{display:none}@media(min-width:900px){.ghstat .t{display:inline}}.top-actions{align-items:center}';
   document.head.appendChild(css);
   if(GH_MODE==='viewer'){canWrite=false;['btnExport','btnImport'].forEach(i=>{const b=document.getElementById(i);b&&b.remove()});document.title='Adoliy Shoot Calendar';}
-  else{try{ghToken=localStorage.getItem(GH_TKEY)||''}catch(e){}canWrite=!!ghToken}
+  else{ghToken=tokGet();canWrite=!!ghToken}
   applyMode();ghBar();ghStatus('Loading…','busy');render();
   await ghRefresh(true);
-  if(GH_MODE==='admin'&&!ghToken)ghLogin();
+  if(GH_MODE==='admin'&&!ghToken){let seen=false;try{seen=localStorage.getItem('adoliy-shoot-asked')==='1';localStorage.setItem('adoliy-shoot-asked','1')}catch(e){}
+    if(seen)toast('View only. Press Connect to edit.');else ghLogin()}
   // pick up changes made elsewhere
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-ghLast>60000)ghRefresh()});
   setInterval(()=>{if(!document.hidden)ghRefresh()},GH_MODE==='viewer'?10*60000:5*60000);
