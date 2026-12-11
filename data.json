@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T08:48:12.221Z",
+ "updated": "2026-12-11T08:48:44.511Z",
  "clients": [
   {
    "id": "ibs",
@@ -457,11 +457,11 @@
    "date": "2026-12-09",
    "time": "",
    "type": "Informatic video",
-   "talent": "Imthiyaz",
+   "talent": "Student",
    "videos": 1,
-   "status": "Planned",
+   "status": "Shot",
    "location": "",
-   "notes": ""
+   "notes": "Spoken English"
   }
  ]
 }
