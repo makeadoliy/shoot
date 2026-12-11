@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06T16:14:19.944Z",
+ "updated": "2026-12-11T08:47:00.873Z",
  "clients": [
   {
    "id": "ibs",
@@ -7,13 +7,6 @@
    "target": 8,
    "color": "#4fc3f7",
    "order": 2
-  },
-  {
-   "id": "doric",
-   "name": "Doric Design",
-   "target": 6,
-   "color": "#af1212",
-   "order": 3
   },
   {
    "id": "mvzjvhrrr2lw0",
@@ -38,66 +31,6 @@
   }
  ],
  "shoots": [
-  {
-   "id": "muzvggcb0dfxg",
-   "clientId": "doric",
-   "date": "2026-10-12",
-   "time": "10:00",
-   "type": "Informatic video",
-   "talent": "Noushad Babu",
-   "videos": 2,
-   "status": "Shot",
-   "location": "Office Space",
-   "notes": ""
-  },
-  {
-   "id": "mv0q5kl4ll8vr",
-   "clientId": "doric",
-   "date": "2026-10-12",
-   "time": "14:00",
-   "type": "Walkthrough video",
-   "talent": "",
-   "videos": 1,
-   "status": "Planned",
-   "location": "Site",
-   "notes": "Ashraf Manoor"
-  },
-  {
-   "id": "mv0q6n23lgil6",
-   "clientId": "doric",
-   "date": "2026-10-12",
-   "time": "16:30",
-   "type": "Walkthrough video",
-   "talent": "Saumya",
-   "videos": 1,
-   "status": "Planned",
-   "location": "Site",
-   "notes": "Shakkir Ponnani"
-  },
-  {
-   "id": "mv0q95it26w2t",
-   "clientId": "doric",
-   "date": "2026-10-12",
-   "time": "10:00",
-   "type": "After/Before",
-   "talent": "Architect",
-   "videos": 1,
-   "status": "Shot",
-   "location": "Office Space",
-   "notes": ""
-  },
-  {
-   "id": "mv0qbhiyrvx50",
-   "clientId": "doric",
-   "date": "2026-10-13",
-   "time": "16:30",
-   "type": "Walkthrough video",
-   "talent": "Saumya",
-   "videos": 1,
-   "status": "Planned",
-   "location": "Site",
-   "notes": "Nazar maranchery"
-  },
   {
    "id": "mv0qqudsr6fsq",
    "clientId": "ibs",
@@ -195,18 +128,6 @@
    "notes": "IGNOU & Pondicherry"
   },
   {
-   "id": "mvzk0mwo8g3cx",
-   "clientId": "doric",
-   "date": "2026-11-04",
-   "time": "",
-   "type": "Walkthrough video",
-   "talent": "",
-   "videos": 1,
-   "status": "Postponed",
-   "location": "Calicut",
-   "notes": "Progress + Testimonial"
-  },
-  {
    "id": "mvzk1wwgsoutj",
    "clientId": "mvzjvhrrr2lw0",
    "date": "2026-11-05",
@@ -217,30 +138,6 @@
    "status": "Planned",
    "location": "Outdoor",
    "notes": ""
-  },
-  {
-   "id": "mvzk35kpqhka1",
-   "clientId": "doric",
-   "date": "2026-11-07",
-   "time": "",
-   "type": "Informatic video",
-   "talent": "Mujeeb Sir/Babu Sir",
-   "videos": 3,
-   "status": "Delivered",
-   "location": "Office Space",
-   "notes": ""
-  },
-  {
-   "id": "mvzk3j5xy209n",
-   "clientId": "doric",
-   "date": "2026-11-07",
-   "time": "",
-   "type": "Anchoring video",
-   "talent": "Saumya",
-   "videos": 2,
-   "status": "Postponed",
-   "location": "Outdoor",
-   "notes": "Ad"
   },
   {
    "id": "mvzk7sujnwpbq",
@@ -289,42 +186,6 @@
    "status": "Shot",
    "location": "Office Space",
    "notes": "Excel Series"
-  },
-  {
-   "id": "mvzkck49tbak8",
-   "clientId": "doric",
-   "date": "2026-11-11",
-   "time": "",
-   "type": "Walkthrough video",
-   "talent": "",
-   "videos": 1,
-   "status": "Postponed",
-   "location": "Manoor",
-   "notes": "Finished + Testimonial"
-  },
-  {
-   "id": "mvzkdfyg26jkz",
-   "clientId": "doric",
-   "date": "2026-11-11",
-   "time": "",
-   "type": "Walkthrough video",
-   "talent": "",
-   "videos": 1,
-   "status": "Postponed",
-   "location": "Edappal",
-   "notes": "La Casa Blanca - Progress"
-  },
-  {
-   "id": "mvzkdy30pnusa",
-   "clientId": "doric",
-   "date": "2026-11-11",
-   "time": "",
-   "type": "Walkthrough video",
-   "talent": "Mujeeb Sir",
-   "videos": 1,
-   "status": "Postponed",
-   "location": "Mavinchode",
-   "notes": "Progress"
   },
   {
    "id": "mvzkfn2zk9hr9",
@@ -397,42 +258,6 @@
    "status": "Planned",
    "location": "Kochi",
    "notes": ""
-  },
-  {
-   "id": "mvzklacfu5q3t",
-   "clientId": "doric",
-   "date": "2026-11-16",
-   "time": "",
-   "type": "Walkthrough video",
-   "talent": "",
-   "videos": 1,
-   "status": "Postponed",
-   "location": "Tirur",
-   "notes": "Progress + Testimonial (VO)"
-  },
-  {
-   "id": "mvzkmlpcaye14",
-   "clientId": "doric",
-   "date": "2026-11-16",
-   "time": "",
-   "type": "Walkthrough video",
-   "talent": "",
-   "videos": 1,
-   "status": "Postponed",
-   "location": "Chavakkad",
-   "notes": "Work Finished + Testimonial (VO)"
-  },
-  {
-   "id": "mvzkqw4vh5d2m",
-   "clientId": "doric",
-   "date": "2026-11-17",
-   "time": "",
-   "type": "Walkthrough video",
-   "talent": "",
-   "videos": 1,
-   "status": "Postponed",
-   "location": "Wayanad",
-   "notes": "Progress + Testimonial (VO)"
   },
   {
    "id": "mvzjuyi4yd3d5",
