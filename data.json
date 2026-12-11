@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T08:47:46.621Z",
+ "updated": "2026-12-11T08:48:00.465Z",
  "clients": [
   {
    "id": "ibs",
@@ -449,6 +449,18 @@
    "videos": 2,
    "status": "Planned",
    "location": "Site",
+   "notes": ""
+  },
+  {
+   "id": "mxiqtsl7b0n89",
+   "clientId": "ibs",
+   "date": "2026-12-09",
+   "time": "",
+   "type": "Informatic video",
+   "talent": "Imthiyaz",
+   "videos": 1,
+   "status": "Planned",
+   "location": "",
    "notes": ""
   }
  ]
