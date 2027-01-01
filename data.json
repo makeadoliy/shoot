@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T08:51:18.150Z",
+ "updated": "2027-01-01T15:26:38.499Z",
  "clients": [
   {
    "id": "ibs",
@@ -28,6 +28,13 @@
    "target": 4,
    "color": "#ff0000",
    "order": 1793642695442
+  },
+  {
+   "id": "myd5bbuyoo9xe",
+   "name": "Adoliy (self-promo)",
+   "target": 5,
+   "color": "#67bc49",
+   "order": 1798817196490
   }
  ],
  "shoots": [
