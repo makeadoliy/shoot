@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T15:30:20.206Z",
+ "updated": "2027-01-01T15:30:41.077Z",
  "clients": [
   {
    "id": "ibs",
@@ -547,6 +547,18 @@
    "videos": 4,
    "status": "Planned",
    "location": "Client location",
+   "notes": ""
+  },
+  {
+   "id": "myd5gj1aaep08",
+   "clientId": "myd5bbuyoo9xe",
+   "date": "2027-01-08",
+   "time": "",
+   "type": "Anchoring video",
+   "talent": "Anamika",
+   "videos": 1,
+   "status": "Planned",
+   "location": "Office Space",
    "notes": ""
   }
  ]
