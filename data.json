@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T15:29:14.406Z",
+ "updated": "2027-01-01T15:29:29.319Z",
  "clients": [
   {
    "id": "ibs",
@@ -499,6 +499,18 @@
    "videos": 5,
    "status": "Planned",
    "location": "Office Space",
+   "notes": ""
+  },
+  {
+   "id": "myd5ezo4st4pi",
+   "clientId": "mvzjvhrrr2lw0",
+   "date": "2027-01-05",
+   "time": "",
+   "type": "Reel",
+   "talent": "",
+   "videos": 4,
+   "status": "Planned",
+   "location": "Client location",
    "notes": ""
   }
  ]
