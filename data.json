@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T15:32:35.128Z",
+ "updated": "2027-01-01T15:32:46.320Z",
  "clients": [
   {
    "id": "ibs",
@@ -625,6 +625,18 @@
    "id": "myd5iz036ersp",
    "clientId": "myd5bbuyoo9xe",
    "date": "2027-01-12",
+   "time": "",
+   "type": "Anchoring video",
+   "talent": "",
+   "videos": 1,
+   "status": "Planned",
+   "location": "Outdoor",
+   "notes": ""
+  },
+  {
+   "id": "myd5j7o4kp2hb",
+   "clientId": "myd5bbuyoo9xe",
+   "date": "2027-01-19",
    "time": "",
    "type": "Anchoring video",
    "talent": "",
