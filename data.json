@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T15:30:41.077Z",
+ "updated": "2027-01-01T15:30:49.849Z",
  "clients": [
   {
    "id": "ibs",
@@ -33,7 +33,7 @@
    "id": "myd5bbuyoo9xe",
    "name": "Adoliy (self-promo)",
    "target": 5,
-   "color": "#44ff00",
+   "color": "#5cc436",
    "order": 1798817196490
   },
   {
