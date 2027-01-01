@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T15:26:56.946Z",
+ "updated": "2027-01-01T15:27:09.654Z",
  "clients": [
   {
    "id": "ibs",
@@ -39,7 +39,7 @@
   {
    "id": "myd5bq3ixox72",
    "name": "The Dentist Dental",
-   "target": 8,
+   "target": 6,
    "color": "#ffe666",
    "order": 1798817214942
   }
