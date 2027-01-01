@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T15:27:19.910Z",
+ "updated": "2027-01-01T15:27:28.247Z",
  "clients": [
   {
    "id": "ibs",
@@ -19,7 +19,7 @@
    "id": "mvzjwuia01n6o",
    "name": "Shay Tehran",
    "target": 10,
-   "color": "#f0cd4c",
+   "color": "#fbe183",
    "order": 1793641623922
   },
   {
